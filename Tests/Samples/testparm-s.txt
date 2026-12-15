@@ -1,0 +1,36 @@
+# Global parameters
+[global]
+	log file = /var/log/samba/log.%m
+	map to guest = Bad User
+	server role = standalone server
+	workgroup = LAB
+	idmap config * : backend = tdb
+
+[homes]
+	browseable = No
+	comment = Home Directories
+	read only = No
+	valid users = %S
+
+[printers]
+	browseable = No
+	path = /var/spool/samba
+	printable = Yes
+
+[Public]
+	guest ok = Yes
+	path = /srv/samba/public
+	read only = No
+
+[Docs]
+	guest ok = Yes
+	path = /srv/samba/docs
+
+[Team]
+	path = /srv/samba/team
+	read only = No
+
+[Finance]
+	path = /srv/samba/finance
+	read only = No
+	valid users = @finance

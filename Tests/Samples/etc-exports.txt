@@ -1,0 +1,6 @@
+# /etc/exports: the access control list for filesystems which may be exported
+/srv/nfs/public   *(rw,sync,no_root_squash) 10.0.0.5(ro)
+"/srv/nfs/with space" 10.0.0.0/24(rw,sync)   # comment after an export
+/srv/nfs/legacy -ro,sync \
+    host1.lab.local host2.lab.local(rw)
+/srv/nfs/open   (ro)

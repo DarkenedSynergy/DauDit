@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "ipRanges": ["10.0.0.0/24", "10.0.1.10-10.0.1.40"],
+    "excludeHosts": ["10.0.0.1"]
+  },
+  "discovery": {
+    "ports": { "smb": 445, "nfs": 2049, "ssh": 22 },
+    "timeoutMs": 500,
+    "throttleLimit": 64
+  },
+  "scanners": {
+    "throttleLimit": 8,
+    "hostTimeoutSeconds": 300,
+    "windows": { "enabled": true, "expandGroups": true, "maxGroupDepth": 10 },
+    "samba":   { "enabled": true, "sshUser": "daudit", "sshKeyPath": "~/.ssh/daudit_ed25519" },
+    "nfs":     { "enabled": true, "sshUser": "daudit", "sshKeyPath": "~/.ssh/daudit_ed25519" }
+  },
+  "content": {
+    "enabled": true,
+    "includeExtensions": [".txt", ".csv", ".log", ".ps1", ".bat", ".cmd", ".config", ".ini", ".xml", ".json", ".yml", ".sh", ".sql"],
+    "maxFileSizeMB": 10,
+    "maxDepth": 8,
+    "shareTimeoutSeconds": 1800,
+    "excludePaths": ["*\\Windows\\*", "*\\~snapshot\\*"]
+  },
+  "detectors": {
+    "iban":          { "enabled": true },
+    "rrn":           { "enabled": true },
+    "password":      { "enabled": true, "patterns": [
+        "(?i)(?<![\\w-])[\"']?[\\w.-]*?(?:password|passwd|(?<!\\$)pwd)[\"']?\\s*[:=]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"',;]+)",
+        "(?i)key\\s*=\\s*[\"'][\\w.-]*?(?:password|passwd|pwd)[\"']\\s+value\\s*=\\s*(?:\"[^\"]*\"|'[^']*')",
+        "(?i)<[\\w.-]*?(?:password|passwd|pwd)>[^<]+",
+        "(?i)ConvertTo-SecureString\\s+['\"][^'\"]+['\"]\\s+-AsPlainText"
+    ] },
+    "personalEmail": { "enabled": true, "domains": ["gmail.com", "hotmail.com", "outlook.com", "telenet.be", "skynet.be"] }
+  },
+  "exceptions": [
+    { "ruleId": "PERM-EVERYONE-READ", "computerName": "FS01", "share": "Public", "reason": "Intended public share" }
+  ],
+  "report": { "outputPath": "./reports", "formats": ["Html", "Csv"] },
+  "logging": { "path": "./logs", "level": "Info" }
+}

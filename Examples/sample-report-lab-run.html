@@ -1,0 +1,81 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<title>DauDit report</title>
+<style>
+body { font-family: Segoe UI, Arial, sans-serif; margin: 2em; color: #222; }
+h1 { margin-bottom: 0; } h2 { margin-top: 2em; border-bottom: 1px solid #ccc; }
+p.intro { color: #555; margin-top: 0.3em; } p.none { font-style: italic; color: #777; }
+table { border-collapse: collapse; margin: 0.5em 1em 0.5em 0; font-size: 0.9em; }
+th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-align: top; }
+th { background: #f0f0f0; }
+div.summary table { display: inline-table; }
+tr.sev-critical td:first-child { background: #7b1fa2; color: #fff; font-weight: bold; }
+tr.sev-high td:first-child { background: #c62828; color: #fff; font-weight: bold; }
+tr.sev-medium td:first-child { background: #ef6c00; color: #fff; }
+tr.sev-low td:first-child { background: #f9a825; }
+tr.sev-info td:first-child { background: #e0e0e0; }
+</style>
+</head><body>
+<h1>DauDit report</h1>
+<p class="intro">Who can access which file share, and what sensitive data is in it. Found values are masked. Read-only audit.</p>
+<h2>Summary</h2>
+<div class="summary">
+<table>
+<colgroup><col/><col/></colgroup>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Scan started</td><td>2026-12-13 11:31:50</td></tr>
+<tr><td>Scan finished</td><td>2026-12-13 11:31:52</td></tr>
+<tr><td>Config file</td><td>./lab.json</td></tr>
+<tr><td>Hosts found</td><td>1</td></tr>
+<tr><td>Shares found</td><td>4</td></tr>
+<tr><td>Risks</td><td>1</td></tr>
+<tr><td>Errors</td><td>2</td></tr>
+<tr><td>Accepted (exceptions)</td><td>1</td></tr>
+<tr><td>PowerShell</td><td>7.7.1 (Core)</td></tr>
+</table>
+<table>
+<colgroup><col/><col/></colgroup>
+<tr><th>Severity</th><th>Risks</th></tr>
+<tr class="sev-critical"><td>Critical</td><td>1</td></tr>
+<tr class="sev-high"><td>High</td><td>0</td></tr>
+<tr class="sev-medium"><td>Medium</td><td>0</td></tr>
+<tr class="sev-low"><td>Low</td><td>0</td></tr>
+</table>
+</div>
+<h2>Risks (1)</h2><p class="intro">Weak rights and sensitive data, most severe first.</p><table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<tr><th>Severity</th><th>RuleId</th><th>ComputerName</th><th>Protocol</th><th>Share</th><th>Path</th><th>Principal</th><th>Rights</th><th>Source</th><th>Detector</th><th>MaskedValue</th><th>LineNumber</th><th>Message</th><th>Recommendation</th></tr>
+<tr class="sev-critical"><td>Critical</td><td>NFS-WORLD-RW-NO-ROOT-SQUASH</td><td>localhost</td><td>NFS</td><td>/srv/data</td><td>/srv/data</td><td>*</td><td>rw,no_root_squash,sync</td><td>exports</td><td></td><td></td><td></td><td>Every client can write, and root on any client is root on this export.</td><td>Limit the export to known clients and remove no_root_squash.</td></tr>
+</table>
+<h2>Who can access what (4)</h2><p class="intro">Every right on every share. For AD groups, ExpandedUsers lists the real users (nested groups included).</p><table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<tr><th>ComputerName</th><th>Protocol</th><th>Share</th><th>Path</th><th>Source</th><th>Principal</th><th>Rights</th><th>ExpandedUsers</th><th>Message</th></tr>
+<tr><td>localhost</td><td>NFS</td><td>/srv/data</td><td>/srv/data</td><td>exports</td><td>*</td><td>rw,no_root_squash,sync</td><td></td><td>NFS export for every client (read from /etc/exports).</td></tr>
+<tr><td>localhost</td><td>NFS</td><td>/srv/finance</td><td>/srv/finance</td><td>exports</td><td>10.0.0.0/24</td><td>ro</td><td></td><td>NFS export for client 10.0.0.0/24 (read from /etc/exports).</td></tr>
+<tr><td>localhost</td><td>Samba</td><td>Finance</td><td>/srv/finance</td><td>smb.conf</td><td>@finance</td><td>read, write</td><td></td><td>Samba share &#39;Finance&#39;: @finance can read, write.</td></tr>
+<tr><td>localhost</td><td>Samba</td><td>Public</td><td>/srv/public</td><td>smb.conf</td><td>guest (anyone)</td><td>read, write</td><td></td><td>Samba share &#39;Public&#39;: guest (anyone) can read, write.</td></tr>
+</table>
+<h2>Errors (2)</h2><p class="intro">Hosts or shares that could not be (fully) scanned. The result for these is incomplete.</p><p><b>Count per type</b></p><table>
+<colgroup><col/><col/><col/></colgroup>
+<tr><th>Error</th><th>Protocol</th><th>Count</th></tr>
+<tr><td>ERR-UNREACHABLE</td><td>Content</td><td>2</td></tr>
+</table><p><b>All errors</b></p><table>
+<colgroup><col/><col/><col/><col/><col/><col/></colgroup>
+<tr><th>Severity</th><th>RuleId</th><th>ComputerName</th><th>Protocol</th><th>Share</th><th>Message</th></tr>
+<tr class="sev-info"><td>Info</td><td>ERR-UNREACHABLE</td><td>localhost</td><td>Content</td><td>Finance</td><td>Share path &#39;\\localhost\Finance&#39; is not reachable (offline, no access, or DauDit is not running on Windows).</td></tr>
+<tr class="sev-info"><td>Info</td><td>ERR-UNREACHABLE</td><td>localhost</td><td>Content</td><td>Public</td><td>Share path &#39;\\localhost\Public&#39; is not reachable (offline, no access, or DauDit is not running on Windows).</td></tr>
+</table>
+<h2>Accepted exceptions (1)</h2><p class="intro">Findings that match an entry in the config "exceptions", with the reason. Not counted as risks.</p><table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<tr><th>Severity</th><th>RuleId</th><th>ComputerName</th><th>Protocol</th><th>Share</th><th>Path</th><th>Principal</th><th>Message</th><th>Exception</th></tr>
+<tr class="sev-high"><td>High</td><td>SAMBA-GUEST-WRITE</td><td>localhost</td><td>Samba</td><td>Public</td><td>/srv/public</td><td>guest (anyone)</td><td>Guests (no password) can write to this share.</td><td>Lab demo: public drop folder</td></tr>
+</table>
+<h2>Hosts found (1)</h2><p class="intro">Result of the port scan (SMB 445, NFS 2049, SSH 22).</p><table>
+<colgroup><col/><col/></colgroup>
+<tr><th>ComputerName</th><th>Message</th></tr>
+<tr><td>127.0.0.1</td><td>Open: NFS, SMB, SSH.</td></tr>
+</table>
+
+</body></html>
